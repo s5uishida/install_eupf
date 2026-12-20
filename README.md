@@ -53,8 +53,8 @@ The eBPF/XDP UPF used is as follows.
 Each VMs are as follows.  
 | VM | SW & Role | IP address | OS | CPU<br>(Min) | Mem<br>(Min) | HDD<br>(Min) |
 | --- | --- | --- | --- | --- | --- | --- |
-| VM-UP | eUPF U-Plane | 192.168.0.151/24 | Ubuntu 24.04 | 1 | 2GB | 10GB |
-| VM-DN | Data Network Gateway  | 192.168.0.152/24 | Ubuntu 24.04 | 1 | 1GB | 10GB |
+| VM-UP | eUPF U-Plane | 192.168.0.151/24 | Ubuntu 26.04 | 1 | 2GB | 10GB |
+| VM-DN | Data Network Gateway  | 192.168.0.152/24 | Ubuntu 26.04 | 1 | 1GB | 10GB |
 
 The network interfaces of each VM are as follows.
 | VM | Device | Model | Linux Bridge | IP address | Interface | XDP |
@@ -101,8 +101,8 @@ If you want to use `xdpdump` command, install `xdp-tools` package.
 ### Install Golang and Setting
 
 ```
-# wget https://go.dev/dl/go1.26.10.linux-amd64.tar.gz
-# tar -C /usr/local -zxvf go1.26.10.linux-amd64.tar.gz
+# wget https://go.dev/dl/go1.26.12.linux-amd64.tar.gz
+# tar -C /usr/local -zxvf go1.26.12.linux-amd64.tar.gz
 # mkdir -p ~/go/{bin,pkg,src}
 # echo 'export GOPATH=$HOME/go' >> ~/.bashrc
 # echo 'export GOROOT=/usr/local/go' >> ~/.bashrc
@@ -160,14 +160,19 @@ In that case, to see debug log from eBPF programs:
 Please refer to the following for setup eUPF.
 - eUPF v0.7.2 (2026.10.30) - https://github.com/edgecomllc/eupf/blob/main/docs/Configuration.md
 
-First, uncomment the next line in the `/etc/sysctl.conf` file and reflect it in the OS.
+First, enable IPv4/IPv6 forwarding.
+Create `99-open5gs.conf` file in `/etc/sysctl.d` directory as follows.
 ```
+# cat << 'EOF' > /etc/sysctl.d/99-open5gs.conf
 net.ipv4.ip_forward=1
+net.ipv6.conf.all.forwarding=1
+EOF
 ```
+Next, apply the changes.
 ```
-# sysctl -p
+# sysctl -p /etc/sysctl.d/99-open5gs.conf
 ```
-Next, down the default interface`ens18` of the VM-UP and set the VM-DN IP address to default GW on the N6 interface`ens22`.
+Then, down the default interface`ens18` of the VM-UP and set the VM-DN IP address to default GW on the N6 interface`ens22`.
 ```
 # ip link set dev ens18 down
 # ip route add default via 192.168.16.152 dev ens22
@@ -219,12 +224,12 @@ For reference, a list of drivers that support XDP can be found [here](https://gi
 ```
 # cd /root/eupf
 # bin/eupf --config config.yml
-2026/11/01 07:54:41 Startup config: map[api_address::8080 association_setup_timeout:5 far_map_size:1024 feature_ftup:true feature_ueip:true gtp_echo_interval:10 gtp_peer:[] heartbeat_interval:5 heartbeat_retries:3 heartbeat_timeout:5 interface_name:[ens20 ens22] logging_level:info max_sessions:65535 metrics_address::9090 n3_address:192.168.13.151 n9_address:192.168.13.151 pdr_map_size:1024 pfcp_address:192.168.14.151:8805 pfcp_node_id:192.168.14.151 pfcp_remote_node:192.168.14.111 qer_map_size:1024 teid_pool:65535 ueip_pool:10.45.0.0/16 urr_map_size:1024 xdp_attach_mode:native]
-2026/11/01 07:54:41 Apply eUPF config: {InterfaceName:[ens20 ens22] XDPAttachMode:native ApiAddress::8080 PfcpAddress:192.168.14.151:8805 PfcpNodeId:192.168.14.151 PfcpRemoteNode:[192.168.14.111] AssociationSetupTimeout:5 MetricsAddress::9090 N3Address:192.168.13.151 N9Address:192.168.13.151 GtpPeer:[] GtpEchoInterval:10 QerMapSize:1024 FarMapSize:1024 UrrMapSize:1024 PdrMapSize:1024 MaxSessions:65535 HeartbeatRetries:3 HeartbeatInterval:5 HeartbeatTimeout:5 LoggingLevel:info UEIPPool:10.45.0.0/16 FTEIDPool:65535 FeatureUEIP:true FeatureFTUP:true}
-2026/11/01 07:54:41 INF Attached XDP program to iface "ens20" (index 4)
-2026/11/01 07:54:41 INF Attached XDP program to iface "ens22" (index 6)
-2026/11/01 07:54:41 INF Initialize resources: UEIP pool (CIDR: "10.45.0.0/16"), TEID pool (size: 65535)
-2026/11/01 07:54:41 INF Starting PFCP connection: 192.168.14.151:8805 with Node ID: 192.168.14.151, N3 address: 192.168.13.151, N9 address: 192.168.13.151
+2026/12/21 00:28:23 Startup config: map[api_address::8080 association_setup_timeout:5 far_map_size:1024 feature_ftup:true feature_ueip:true gtp_echo_interval:10 gtp_peer:[] heartbeat_interval:5 heartbeat_retries:3 heartbeat_timeout:5 interface_name:[ens20 ens22] logging_level:info max_sessions:65535 metrics_address::9090 n3_address:192.168.13.151 n9_address:192.168.13.151 pdr_map_size:1024 pfcp_address:192.168.14.151:8805 pfcp_node_id:192.168.14.151 pfcp_remote_node:192.168.14.111 qer_map_size:1024 teid_pool:65535 ueip_pool:10.45.0.0/16 urr_map_size:1024 xdp_attach_mode:native]
+2026/12/21 00:28:23 Apply eUPF config: {InterfaceName:[ens20 ens22] XDPAttachMode:native ApiAddress::8080 PfcpAddress:192.168.14.151:8805 PfcpNodeId:192.168.14.151 PfcpRemoteNode:[192.168.14.111] AssociationSetupTimeout:5 MetricsAddress::9090 N3Address:192.168.13.151 N9Address:192.168.13.151 GtpPeer:[] GtpEchoInterval:10 QerMapSize:1024 FarMapSize:1024 UrrMapSize:1024 PdrMapSize:1024 MaxSessions:65535 HeartbeatRetries:3 HeartbeatInterval:5 HeartbeatTimeout:5 LoggingLevel:info UEIPPool:10.45.0.0/16 FTEIDPool:65535 FeatureUEIP:true FeatureFTUP:true}
+2026/12/21 00:28:23 INF Attached XDP program to iface "ens20" (index 4)
+2026/12/21 00:28:23 INF Attached XDP program to iface "ens22" (index 6)
+2026/12/21 00:28:23 INF Initialize resources: UEIP pool (CIDR: "10.45.0.0/16"), TEID pool (size: 65535)
+2026/12/21 00:28:23 INF Starting PFCP connection: 192.168.14.151:8805 with Node ID: 192.168.14.151, N3 address: 192.168.13.151, N9 address: 192.168.13.151
 [GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
 
 [GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
@@ -255,22 +260,24 @@ For reference, a list of drivers that support XDP can be found [here](https://gi
  - using code:  gin.SetMode(gin.ReleaseMode)
 
 [GIN-debug] GET    /metrics                  --> github.com/edgecomllc/eupf/cmd/api/rest.(*ApiHandler).InitMetricsRoute.(*ApiHandler).InitMetricsRoute.func1.func2 (4 handlers)
-2026/11/01 07:54:41 INF running on :9090
-2026/11/01 07:54:41 INF running on :8080
+2026/12/21 00:28:23 INF running on :8080
+2026/12/21 00:28:23 INF running on :9090
 ```
 The link status of the network interfaces N3(ens20) and N6(ens22) is as follows.
 ```
 # ip link show
 ...
-4: ens20: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 xdp qdisc fq_codel state UP mode DEFAULT group default qlen 1000
-    link/ether bc:24:11:e8:09:a1 brd ff:ff:ff:ff:ff:ff
-    prog/xdp id 62 name upf_ip_entrypoi tag 10d6c8470c52a3bd jited 
+4: ens20: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 xdp qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
+    link/ether bc:24:11:f1:20:ae brd ff:ff:ff:ff:ff:ff
+    prog/xdp id 167 name upf_ip_entrypoi tag d75e6ec7fa078d79 jited 
     altname enp0s20
+    altname enxbc2411f120ae
 ...
-6: ens22: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 xdp qdisc fq_codel state UP mode DEFAULT group default qlen 1000
-    link/ether bc:24:11:e8:42:dc brd ff:ff:ff:ff:ff:ff
-    prog/xdp id 62 name upf_ip_entrypoi tag 10d6c8470c52a3bd jited 
+6: ens22: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 xdp qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
+    link/ether bc:24:11:73:ec:d5 brd ff:ff:ff:ff:ff:ff
+    prog/xdp id 167 name upf_ip_entrypoi tag d75e6ec7fa078d79 jited 
     altname enp0s22
+    altname enxbc241173ecd5
 ...
 ```
 
@@ -328,6 +335,7 @@ I would like to thank the excellent developers and all the contributors of eUPF.
 
 ## Changelog (summary)
 
+- [2026.12.20] Added IPv4/IPv6 forwarding configuration for Ubuntu 26.04.
 - [2026.11.01] Updated to `v0.7.2 (2026.10.30)`.
 - [2026.10.17] Updated to `v0.7.1 (2026.10.13)`.
 - [2026.10.12] Updated to `v0.7.1 (2026.10.11)`.
