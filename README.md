@@ -285,14 +285,19 @@ The link status of the network interfaces N3(ens20) and N6(ens22) is as follows.
 
 ## Setup Data Network Gateway on VM-DN
 
-First, uncomment the next line in the `/etc/sysctl.conf` file and reflect it in the OS.
+First, enable IPv4/IPv6 forwarding.
+Create `99-open5gs.conf` file in `/etc/sysctl.d` directory as follows.
 ```
+# cat << 'EOF' > /etc/sysctl.d/99-open5gs.conf
 net.ipv4.ip_forward=1
+net.ipv6.conf.all.forwarding=1
+EOF
 ```
+Next, apply the changes.
 ```
-# sysctl -p
+# sysctl -p /etc/sysctl.d/99-open5gs.conf
 ```
-Next, configure NAPT and routing to N6 IP address of eUPF.
+Then, configure NAPT and routing to N6 IP address of eUPF.
 ```
 # iptables -t nat -A POSTROUTING -s <DN> -j MASQUERADE
 # ip route add <DN> via 192.168.16.151 dev ens20
