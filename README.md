@@ -161,16 +161,16 @@ Please refer to the following for setup eUPF.
 - eUPF v0.7.2 (2026.10.30) - https://github.com/edgecomllc/eupf/blob/main/docs/Configuration.md
 
 First, enable IPv4/IPv6 forwarding.
-Create `99-open5gs.conf` file in `/etc/sysctl.d` directory as follows.
+Create `99-ip-forward.conf` file in `/etc/sysctl.d` directory as follows.
 ```
-# cat << 'EOF' > /etc/sysctl.d/99-open5gs.conf
+# cat << 'EOF' > /etc/sysctl.d/99-ip-forward.conf
 net.ipv4.ip_forward=1
 net.ipv6.conf.all.forwarding=1
 EOF
 ```
 Next, apply the changes.
 ```
-# sysctl -p /etc/sysctl.d/99-open5gs.conf
+# sysctl -p /etc/sysctl.d/99-ip-forward.conf
 ```
 Then, down the default interface`ens18` of the VM-UP and set the VM-DN IP address to default GW on the N6 interface`ens22`.
 ```
@@ -286,16 +286,16 @@ The link status of the network interfaces N3(ens20) and N6(ens22) is as follows.
 ## Setup Data Network Gateway on VM-DN
 
 First, enable IPv4/IPv6 forwarding.
-Create `99-open5gs.conf` file in `/etc/sysctl.d` directory as follows.
+Create `99-ip-forward.conf` file in `/etc/sysctl.d` directory as follows.
 ```
-# cat << 'EOF' > /etc/sysctl.d/99-open5gs.conf
+# cat << 'EOF' > /etc/sysctl.d/99-ip-forward.conf
 net.ipv4.ip_forward=1
 net.ipv6.conf.all.forwarding=1
 EOF
 ```
 Next, apply the changes.
 ```
-# sysctl -p /etc/sysctl.d/99-open5gs.conf
+# sysctl -p /etc/sysctl.d/99-ip-forward.conf
 ```
 Then, configure NAPT and routing to N6 IP address of eUPF.
 ```
