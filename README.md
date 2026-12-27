@@ -340,7 +340,7 @@ I would like to thank the excellent developers and all the contributors of eUPF.
 
 ## Changelog (summary)
 
-- [2026.12.20] Added IPv4/IPv6 forwarding configuration for Ubuntu 26.04.
+- [2026.12.20] Added IPv4/IPv6 forwarding configuration in `/etc/sysctl.d` directory.
 - [2026.11.01] Updated to `v0.7.2 (2026.10.30)`.
 - [2026.10.17] Updated to `v0.7.1 (2026.10.13)`.
 - [2026.10.12] Updated to `v0.7.1 (2026.10.11)`.
